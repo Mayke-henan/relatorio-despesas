@@ -3,7 +3,7 @@
 Lê um CSV (`data,descricao,categoria,valor`) e gera totais, gráfico e planilha Excel.
 
 ## Baixar e usar
-Na página **Releases**, baixe o arquivo do seu sistema. No Windows, abra o `.exe`. No Linux e no Mac, extraia o `.tar.gz` e abra o `relatorio`.
+Na página **Releases**, baixe o arquivo do seu sistema. No Windows, abra o `.exe`. No Linux, extraia o `.tar.gz` e abra o `relatorio`. No Mac, extraia e abra o `relatorio.app`.
 
 ## Rodar (fish)
 
