@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            modo: --onefile
+          - os: windows-latest
+            modo: --onefile
+          - os: macos-latest
+            modo: --onedir
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: pyinstaller ${{ matrix.modo }} --windowed --collect-all customtkinter --name relatorio app.py
+      - if: runner.os != 'Windows'
+        run: tar -czf relatorio-${{ runner.os }}.tar.gz -C dist .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-${{ runner.os }}
+          path: ${{ runner.os == 'Windows' && 'dist/relatorio.exe' || format('relatorio-{0}.tar.gz', runner.os) }}
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
